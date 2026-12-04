@@ -822,8 +822,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
         <button class="copy" type="button" data-copy="+917737142050">Copy</button>
       </div>
       <div class="reach-row" id="resume-request">
-        <div class="resume-box"><small>Resume (PDF), on request</small>
-          <a class="val" href="mailto:nikhilveerwani1993@gmail.com?subject=Resume%20request&body=Hi%20Nikhil%2C%20please%20share%20your%20resume.">Request by email ↗</a>
+        <div class="resume-box"><small>Resume (PDF), sent to your email</small>
+          <form id="resume-form" class="resume-form" novalidate>
+            <input type="email" name="email" required placeholder="Your work email" aria-label="Your work email" autocomplete="email">
+            <input type="text" name="name" placeholder="Name (optional)" aria-label="Name" autocomplete="name">
+            <input type="text" name="company" placeholder="Company (optional)" aria-label="Company" autocomplete="organization">
+            <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="resume-send" type="submit">Email me the resume</button>
+          </form>
+          <p class="resume-msg" id="resume-msg" role="status" aria-live="polite"></p>
         </div>
       </div>
       <div class="reach-row">
@@ -870,6 +877,36 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
       };
       try { navigator.clipboard.writeText(text).then(done, fallback); } catch(e){ fallback(); }
     });
+  });
+})();
+</script>
+<style>
+.resume-box{flex:1;min-width:0}
+.resume-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.resume-form input{flex:1 1 170px;min-width:0;font:14px var(--f-body);padding:9px 11px;border-radius:7px;
+  border:1px solid color-mix(in srgb,var(--paper) 30%,transparent);background:transparent;color:var(--paper)}
+.resume-form input::placeholder{color:var(--paper);opacity:.55}
+.resume-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.resume-send{font:600 13px var(--f-body);padding:9px 14px;border-radius:7px;flex:none;cursor:pointer;
+  border:1px solid var(--paper);background:var(--paper);color:var(--ink)}
+.resume-send[disabled]{opacity:.6;cursor:wait}
+.resume-msg{margin:8px 0 0;font-size:13px;min-height:1.2em}
+</style>
+<script>
+(function(){
+  var f=document.getElementById('resume-form'), msg=document.getElementById('resume-msg');
+  if(!f) return;
+  var btn=f.querySelector('button'), label=btn.textContent;
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!f.email.checkValidity()){ msg.textContent='Please enter a valid email address.'; f.email.focus(); return; }
+    var data={email:f.email.value, name:f.elements.name.value, company:f.company.value, website:f.website.value};
+    btn.disabled=true; btn.textContent='Sending...'; msg.textContent='';
+    fetch('https://script.google.com/macros/s/AKfycbzE5s0ocX3Sa0nc38PBGz7zUlWMIUijeWT_Bdd_0xNBMvYH7mFYayq7DefAU2TN9z04-Q/exec',{method:'POST',body:JSON.stringify(data)})
+      .then(function(r){return r.json();})
+      .then(function(j){ msg.textContent=j.message; if(j.ok) f.reset(); })
+      .catch(function(){ msg.textContent='Could not send right now. Please email nikhilveerwani1993@gmail.com.'; })
+      .finally(function(){ btn.disabled=false; btn.textContent=label; });
   });
 })();
 </script>
